@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>05.05.2015</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #f3f1ed;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-left: 16px;
+      padding-right: 16px;
+      padding-top: 24px;
+      padding-bottom: calc(clamp(88px, 16.5vh, 132px) + env(safe-area-inset-bottom, 0px));
+      overflow: hidden;
+      background-color: #161617;
+      background-image: url("IMG_2506.jpeg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+
+    #falling-photos-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floating-photo {
+      position: absolute;
+      top: -160px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 3px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: driftPhotoDown linear forwards;
+    }
+
+    @keyframes driftPhotoDown {
+      0% {
+        transform: translateY(0) rotate(var(--rot-start, -2.5deg));
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.78;
+      }
+      88% {
+        opacity: 0.78;
+      }
+      100% {
+        transform: translateY(115dvh) rotate(var(--rot-end, 2.5deg));
+        opacity: 0;
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 2;
+      margin: 0 auto;
+      text-align: center;
+      padding: 1.3rem 1.4rem 1.4rem;
+      max-width: 520px;
+      width: 100%;
+      background: rgba(18, 18, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(243, 241, 237, 0.28);
+      border-radius: 2px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-note {
+      font-size: 1.05rem;
+      font-style: italic;
+      letter-spacing: 0.03em;
+      color: rgba(243, 241, 237, 0.9);
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .time-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 0;
+      padding: 0.55rem 0.15rem;
+      border-top: 1px solid rgba(243, 241, 237, 0.26);
+      border-bottom: 1px solid rgba(243, 241, 237, 0.26);
+    }
+
+    .time-value {
+      display: block;
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .time-label {
+      display: block;
+      font-size: 0.85rem;
+      font-style: italic;
+      letter-spacing: 0.05em;
+      color: rgba(243, 241, 237, 0.78);
+      margin-top: 0.22rem;
+    }
+
+    @media (max-width: 420px) {
+      .time-value { font-size: 1.62rem; }
+      .card { padding: 1.15rem 0.9rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="falling-photos-layer"></div>
+
+  <main class="card">
+    <p class="top-note">нафаня, смотри сколько мы уже дружим</p>
+
+    <div class="timer">
+      <div class="time-box">
+        <span class="time-value" id="days">0</span>
+        <span class="time-label">dni</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="hours">00</span>
+        <span class="time-label">godzin</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="minutes">00</span>
+        <span class="time-label">minut</span>
+      </div>
+      <div class="time-box">
+        <span class="time-value" id="seconds">00</span>
+        <span class="time-label">sekund</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 5 мая 2015 года (месяцы в JS от 0: 4 = май)
+    const startDate = new Date(2015, 4, 5, 0, 0, 0);
+
+    function updateCounter() {
+      const now = new Date();
+      const diff = Math.max(0, now - startDate);
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+    }
+
+    const floatingPhotos = [
+      "IMG_2475.jpeg",
+      "IMG_2474.jpeg",
+      "IMG_2481.jpeg",
+      "IMG_2483.jpeg",
+      "IMG_2484.jpeg",
+      "IMG_2480.jpeg",
+      "IMG_2477.jpeg",
+      "IMG_2486.jpeg",
+      "IMG_2491.jpeg",
+      "IMG_2495.jpeg",
+      "IMG_2496.jpeg",
+      "IMG_2498.jpeg",
+      "IMG_2494.jpeg",
+      "IMG_2493.jpeg",
+      "IMG_2492.jpeg",
+      "IMG_2501.jpeg",
+      "IMG_2500.jpeg",
+      "IMG_2499.jpeg",
+      "IMG_2502.jpeg"
+    ];
+
+    const layer = document.getElementById('falling-photos-layer');
+    const activePhotos = [];
+    let photoQueue = [];
+
+    function shufflePhotos(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickNextPhoto() {
+      if (!photoQueue.length) {
+        photoQueue = shufflePhotos(floatingPhotos);
+      }
+      return photoQueue.pop();
+    }
+
+    function boxesOverlap(a, b, gap = 12) {
+      return !(
+        a.right + gap < b.left ||
+        a.left - gap > b.right ||
+        a.bottom + gap < b.top ||
+        a.top - gap > b.bottom
+      );
+    }
+
+    function findNonOverlappingLeft(widthPx, heightPx) {
+      const margin = 12;
+      const maxLeft = Math.max(margin, window.innerWidth - widthPx - margin);
+      const minLeft = margin;
+
+      const occupiedColumns = activePhotos.map(item => {
+        const r = item.el.getBoundingClientRect();
+        return {
+          left: r.left,
+          right: r.right,
+          top: -160,
+          bottom: Math.max(r.bottom, -160 + heightPx) + 18
+        };
+      });
+
+      if (maxLeft <= minLeft) {
+        const candidate = {
+          left: minLeft,
+          right: minLeft + widthPx,
+          top: -160,
+          bottom: -160 + heightPx
+        };
+        const conflict = occupiedColumns.some(col => boxesOverlap(candidate, col, 12));
+        return conflict ? null : Math.round(minLeft);
+      }
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const candidateLeft = minLeft + Math.random() * (maxLeft - minLeft);
+        const candidate = {
+          left: candidateLeft,
+          right: candidateLeft + widthPx,
+          top: -160,
+          bottom: -160 + heightPx
+        };
+
+        const conflict = occupiedColumns.some(col => boxesOverlap(candidate, col, 12));
+        if (!conflict) {
+          return Math.round(candidateLeft);
+        }
+      }
+
+      return null;
+    }
+
+    function spawnPhoto() {
+      if (!floatingPhotos.length) return;
+
+      const visibleCount = activePhotos.filter(item => {
+        const r = item.el.getBoundingClientRect();
+        return r.top < window.innerHeight && r.bottom > -200;
+      }).length;
+      if (visibleCount >= 10) return;
+
+      const widthPx = Math.floor(Math.random() * 20 + 58);
+      const heightPx = Math.floor(widthPx * (Math.random() * 0.2 + 1.0));
+      const leftPx = findNonOverlappingLeft(widthPx, heightPx);
+
+      if (leftPx === null) return;
+
+      const nextSrc = pickNextPhoto();
+      const img = document.createElement('img');
+      img.className = 'floating-photo';
+      img.src = nextSrc;
+      img.alt = "";
+
+      const duration = (Math.random() * 3.5 + 14.5).toFixed(1);
+      const rotStart = ((Math.random() * 5) - 2.5).toFixed(1) + "deg";
+      const rotEnd = ((Math.random() * 5) - 2.5).toFixed(1) + "deg";
+
+      img.style.width = `${widthPx}px`;
+      img.style.height = `${heightPx}px`;
+      img.style.left = `${leftPx}px`;
+      img.style.setProperty('--rot-start', rotStart);
+      img.style.setProperty('--rot-end', rotEnd);
+      img.style.animationDuration = `${duration}s`;
+
+      layer.appendChild(img);
+      const record = { el: img, src: nextSrc };
+      activePhotos.push(record);
+
+      setTimeout(() => {
+        img.remove();
+        const idx = activePhotos.indexOf(record);
+        if (idx !== -1) activePhotos.splice(idx, 1);
+      }, Number(duration) * 1000 + 200);
+    }
+
+    updateCounter();
+    setInterval(updateCounter, 1000);
+
+    if (floatingPhotos.length) {
+      setTimeout(spawnPhoto, 100);
+      setTimeout(spawnPhoto, 450);
+      setInterval(spawnPhoto, 350);
+    }
+  </script>
+</body>
+</html>
